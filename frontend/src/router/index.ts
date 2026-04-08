@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -42,8 +43,14 @@ const router = createRouter({
 })
 
 router.beforeEach((to, _from, next) => {
-  if (to.meta.requiresAuth) {
-    // TODO: 校验登录态（sa-token）
+  const auth = useAuthStore()
+  if (to.meta.requiresAuth && !auth.token) {
+    next({ name: 'login', query: { redirect: to.fullPath } })
+    return
+  }
+  if (to.name === 'login' && auth.token) {
+    next({ name: 'admin-categories' })
+    return
   }
   next()
 })

@@ -6,7 +6,10 @@ const request = axios.create({
 })
 
 request.interceptors.request.use((config) => {
-  // TODO: 附加 token
+  const t = localStorage.getItem('where_satoken')
+  if (t) {
+    config.headers.set('satoken', t)
+  }
   return config
 })
 
