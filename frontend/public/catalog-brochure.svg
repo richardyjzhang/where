@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-labelledby="t">
   <title id="t">Open book</title>
   <g
-    stroke="#162B46"
+    stroke="#1C4D8D"
     stroke-width="2"
     stroke-linecap="round"
     stroke-linejoin="round"
@@ -33,7 +33,7 @@
 
   <!-- ?? 4 ????? -->
   <g
-    stroke="#162B46"
+    stroke="#1C4D8D"
     stroke-width="1.35"
     stroke-linecap="round"
     stroke-opacity="0.42"

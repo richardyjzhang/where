@@ -34,7 +34,7 @@ const username = ref('')
 const password = ref('')
 const loading = ref(false)
 
-const sliderFillPending = 'rgba(22, 43, 70, 0.22)'
+const sliderFillPending = 'rgba(28, 77, 141, 0.22)'
 
 // ── 滑块验证（与 sutong-ai-bridge LoginPage 一致）────────────────
 const HANDLE_W = 44
@@ -103,7 +103,7 @@ async function handleLogin() {
   try {
     const passwordHash = loginPasswordHash(password.value)
     const res = await loginApi(u, passwordHash)
-    auth.setSession(res.token, res.username)
+    auth.setSession(res.token, res.username, res.nickname)
 
     const redir = route.query.redirect
     if (typeof redir === 'string' && redir.startsWith('/') && !redir.startsWith('//')) {
@@ -165,7 +165,7 @@ async function handleLogin() {
               size="large"
               placeholder="用户名"
               :input-props="{ autocomplete: 'username' }"
-              style="--n-border-radius: 10px"
+              style="--n-border-radius: 12px"
               @keyup.enter="handleLogin"
             >
               <template #prefix>
@@ -183,7 +183,7 @@ async function handleLogin() {
               placeholder="密码"
               show-password-on="mousedown"
               :input-props="{ autocomplete: 'current-password' }"
-              style="--n-border-radius: 10px"
+              style="--n-border-radius: 12px"
               @keyup.enter="handleLogin"
             >
               <template #prefix>
@@ -204,7 +204,7 @@ async function handleLogin() {
                 :style="{
                   width: handleLeft + HANDLE_W / 2 + 'px',
                   background: sliderVerified ? '#22c55e' : sliderFillPending,
-                  borderRadius: '10px 0 0 10px',
+                  borderRadius: '12px 0 0 12px',
                 }"
               />
               <span
@@ -288,7 +288,7 @@ async function handleLogin() {
 
 .login-card {
   width: 100%;
-  border-radius: 1rem;
+  border-radius: 1.125rem;
   padding: 2rem;
   background: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(24px);
@@ -310,8 +310,8 @@ async function handleLogin() {
   justify-content: center;
   width: 3rem;
   height: 3rem;
-  border-radius: 0.75rem;
-  background: rgba(22, 43, 70, 0.12);
+  border-radius: 0.875rem;
+  background: rgba(28, 77, 141, 0.12);
 }
 
 .login-brochure-icon {
@@ -350,7 +350,7 @@ async function handleLogin() {
   position: relative;
   width: 100%;
   height: 42px;
-  border-radius: 10px;
+  border-radius: 12px;
   border: 1px solid #e2e8f0;
   background: #f1f5f9;
   overflow: hidden;
@@ -397,7 +397,7 @@ async function handleLogin() {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 9px;
+  border-radius: 11px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
   transition: background-color 0.2s;
 }
@@ -410,7 +410,7 @@ async function handleLogin() {
 }
 
 .login-btn {
-  border-radius: 10px;
+  border-radius: 12px;
   height: 44px;
   font-size: 15px;
   letter-spacing: 2px;

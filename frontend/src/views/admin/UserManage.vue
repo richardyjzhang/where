@@ -2,13 +2,16 @@
 import { computed, h, onMounted, ref } from 'vue'
 import {
   NButton,
+  NCard,
   NDataTable,
   NForm,
   NFormItem,
+  NIcon,
   NInput,
   NModal,
   NPopconfirm,
   NSpace,
+  NSpin,
   NSwitch,
   NTag,
   useMessage,
@@ -23,6 +26,13 @@ import {
   type UserItem,
 } from '@/api/users'
 import { useAuthStore } from '@/stores/auth'
+import {
+  AddOutline,
+  CheckmarkOutline,
+  CloseOutline,
+  CreateOutline,
+  TrashOutline,
+} from '@vicons/ionicons5'
 
 const message = useMessage()
 const auth = useAuthStore()
@@ -37,7 +47,21 @@ const formNickname = ref('')
 const formAdmin = ref(false)
 const saving = ref(false)
 
-const modalTitle = computed(() => (editing.value ? '编辑用户' : '新建用户'))
+const modalTitle = computed(() => (editing.value ? '编辑用户' : '新增用户'))
+
+const pagination = ref({
+  page: 1,
+  pageSize: 10,
+  showSizePicker: true,
+  pageSizes: [10, 20, 50],
+  onUpdatePage: (page: number) => {
+    pagination.value.page = page
+  },
+  onUpdatePageSize: (pageSize: number) => {
+    pagination.value.pageSize = pageSize
+    pagination.value.page = 1
+  },
+})
 
 function formatTime(iso: string | null) {
   if (!iso) return '—'
@@ -123,7 +147,6 @@ function extractErr(e: unknown) {
 }
 
 const columns = computed<DataTableColumns<UserItem>>(() => [
-  { title: 'ID', key: 'id', width: 72 },
   { title: '登录名', key: 'username', ellipsis: { tooltip: true } },
   { title: '昵称', key: 'nickname', ellipsis: { tooltip: true }, render: (r) => r.nickname ?? '—' },
   {
@@ -133,7 +156,7 @@ const columns = computed<DataTableColumns<UserItem>>(() => [
     render: (r) =>
       h(
         NTag,
-        { type: r.admin ? 'success' : 'default', size: 'small' },
+        { type: r.admin ? 'success' : 'default', size: 'medium', round: true },
         { default: () => (r.admin ? '管理员' : '普通') },
       ),
   },
@@ -146,15 +169,27 @@ const columns = computed<DataTableColumns<UserItem>>(() => [
   {
     title: '操作',
     key: 'actions',
-    width: 240,
+    width: 200,
     render: (row) => {
       const isSelf = auth.username != null && row.username === auth.username
       return h(
         NSpace,
-        { size: 8 },
+        { size: 16 },
         {
           default: () => [
-            h(NButton, { size: 'small', onClick: () => openEdit(row) }, { default: () => '编辑' }),
+            h(
+              NButton,
+              {
+                text: true,
+                type: 'primary',
+                size: 'small',
+                onClick: () => openEdit(row),
+              },
+              {
+                icon: () => h(NIcon, { size: 14 }, () => h(CreateOutline)),
+                default: () => '编辑',
+              },
+            ),
             h(
               NPopconfirm,
               {
@@ -163,18 +198,20 @@ const columns = computed<DataTableColumns<UserItem>>(() => [
                 negativeText: '取消',
               },
               {
-                default: () =>
-                  `确定删除用户吗？`,
+                default: () => '确定删除该用户吗？',
                 trigger: () =>
                   h(
                     NButton,
                     {
-                      size: 'small',
-                      tertiary: true,
+                      text: true,
                       type: 'error',
+                      size: 'small',
                       disabled: isSelf,
                     },
-                    { default: () => '删除' },
+                    {
+                      icon: () => h(NIcon, { size: 14 }, () => h(TrashOutline)),
+                      default: () => '删除',
+                    },
                   ),
               },
             ),
@@ -191,21 +228,30 @@ onMounted(() => {
 </script>
 
 <template>
-  <div>
-    <NSpace vertical size="large">
-      <NSpace justify="space-between">
-        <span style="font-size: 16px; font-weight: 600">用户管理</span>
-        <NButton type="primary" @click="openCreate">新建用户</NButton>
-      </NSpace>
-      <NDataTable
-        :columns="columns"
-        :data="rows"
-        :loading="loading"
-        :bordered="false"
-        :single-line="false"
-        size="small"
-      />
-    </NSpace>
+  <div class="admin-page">
+    <div class="admin-page__head">
+      <h1 class="admin-page__title">用户管理</h1>
+      <NButton type="primary" @click="openCreate">
+        <template #icon>
+          <NIcon><AddOutline /></NIcon>
+        </template>
+        新增
+      </NButton>
+    </div>
+
+    <NCard size="small" class="admin-page__card" :bordered="true">
+      <NSpin :show="loading">
+        <NDataTable
+          :columns="columns"
+          :data="rows"
+          :bordered="false"
+          :single-line="false"
+          size="medium"
+          :row-key="(row: UserItem) => row.id"
+          :pagination="pagination"
+        />
+      </NSpin>
+    </NCard>
 
     <NModal
       v-model:show="showModal"
@@ -227,8 +273,18 @@ onMounted(() => {
       </NForm>
       <template #footer>
         <NSpace justify="end">
-          <NButton @click="showModal = false">取消</NButton>
-          <NButton type="primary" :loading="saving" @click="submitForm">确定</NButton>
+          <NButton @click="showModal = false">
+            <template #icon>
+              <NIcon><CloseOutline /></NIcon>
+            </template>
+            取消
+          </NButton>
+          <NButton type="primary" :loading="saving" @click="submitForm">
+            <template #icon>
+              <NIcon><CheckmarkOutline /></NIcon>
+            </template>
+            确定
+          </NButton>
         </NSpace>
       </template>
     </NModal>
