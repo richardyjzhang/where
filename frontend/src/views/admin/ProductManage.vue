@@ -8,6 +8,7 @@ import {
   NForm,
   NFormItem,
   NIcon,
+  NImage,
   NInput,
   NInputNumber,
   NModal,
@@ -16,9 +17,10 @@ import {
   NSpace,
   NSpin,
   NTag,
+  NUpload,
   useMessage,
 } from 'naive-ui'
-import type { CascaderOption, DataTableColumns } from 'naive-ui'
+import type { CascaderOption, DataTableColumns, UploadCustomRequestOptions } from 'naive-ui'
 import type { AxiosError } from 'axios'
 import {
   createProductApi,
@@ -30,6 +32,7 @@ import {
   type ProductType,
 } from '@/api/products'
 import { listCategoryTreeApi, type CategoryTreeItem } from '@/api/categories'
+import { uploadProductCoverApi } from '@/api/files'
 import {
   AddOutline,
   CheckmarkOutline,
@@ -199,6 +202,24 @@ function openEdit(row: ProductItem) {
   formUrl.value = row.url ?? ''
   formSortOrder.value = row.sortOrder ?? null
   showModal.value = true
+}
+
+function coverCustomRequest({ file, onFinish, onError }: UploadCustomRequestOptions) {
+  const raw = file.file
+  if (!raw) {
+    onError()
+    return
+  }
+  uploadProductCoverApi(raw)
+    .then((res) => {
+      formCoverImage.value = res.url
+      onFinish()
+      message.success('图片已上传')
+    })
+    .catch(() => {
+      message.error('上传失败')
+      onError()
+    })
 }
 
 async function submitForm() {
@@ -498,7 +519,32 @@ onMounted(async () => {
           />
         </NFormItem>
         <NFormItem label="封面图">
-          <NInput v-model:value="formCoverImage" placeholder="图片 URL，可选" maxlength="255" />
+          <div class="product-manage__cover">
+            <NImage
+              v-if="formCoverImage"
+              :src="formCoverImage"
+              width="120"
+              object-fit="cover"
+              class="product-manage__cover-preview"
+              preview-disabled
+            />
+            <div class="product-manage__cover-upload">
+              <NUpload
+                :max="1"
+                list-type="image-card"
+                accept=".jpg,.jpeg,.png,.gif,.webp,image/jpeg,image/png,image/gif,image/webp"
+                :custom-request="coverCustomRequest"
+              />
+              <NButton
+                v-if="formCoverImage"
+                size="tiny"
+                quaternary
+                @click="formCoverImage = ''"
+              >
+                清除封面
+              </NButton>
+            </div>
+          </div>
         </NFormItem>
         <NFormItem label="排序">
           <NInputNumber v-model:value="formSortOrder" placeholder="数字越小越靠前" :min="0" clearable style="width: 100%" />
@@ -548,5 +594,24 @@ onMounted(async () => {
 .product-manage__filter-select {
   width: 118px;
   flex: 0 0 auto;
+}
+
+.product-manage__cover {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+}
+
+.product-manage__cover-preview {
+  border-radius: 8px;
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+
+.product-manage__cover-upload {
+  flex: 1 1 200px;
+  min-width: 0;
 }
 </style>

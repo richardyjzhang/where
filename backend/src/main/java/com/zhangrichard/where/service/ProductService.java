@@ -24,6 +24,7 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final CategoryService categoryService;
     private final CategoryRepository categoryRepository;
+    private final FileService fileService;
 
     @Transactional(readOnly = true)
     public List<Product> list(Long categoryId, String typeStr, String statusStr) {
@@ -119,9 +120,11 @@ public class ProductService {
 
     @Transactional
     public void delete(Long id) {
-        if (!productRepository.existsById(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "产品不存在");
-        }
+        Product existing =
+                productRepository
+                        .findById(id)
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "产品不存在"));
+        fileService.deleteIfManaged(existing.getCoverImage());
         productRepository.deleteById(id);
     }
 

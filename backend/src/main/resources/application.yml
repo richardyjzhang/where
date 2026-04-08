@@ -1,6 +1,11 @@
 server:
   port: 8080
 
+# 本地上传文件根目录，产品封面等为 <root-path>/products/
+app:
+  storage:
+    root-path: D:/Code/AI-Projects/where/data
+
 spring:
   application:
     name: where-backend
@@ -9,6 +14,10 @@ spring:
     username: root
     password: 123456
     driver-class-name: com.mysql.cj.jdbc.Driver
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
   jpa:
     hibernate:
       ddl-auto: none
