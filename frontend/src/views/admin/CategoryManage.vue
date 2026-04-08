@@ -169,11 +169,9 @@ function moveChildDown(parent: CategoryTreeItem, index: number) {
   moveItem(parent.children, index, 1)
 }
 
-function renderNameCell(r: CategoryTreeItem) {
-  const icon = renderCategoryIcon(r.icon)
-  const label = r.name ?? '—'
-  if (!icon) return label
-  return h('span', { class: 'category-manage__name-cell' }, [icon, h('span', label)])
+function renderIconCell(r: CategoryTreeItem) {
+  const inner = renderCategoryIcon(r.icon) ?? '—'
+  return h('span', { class: 'category-manage__icon-cell' }, [inner])
 }
 
 function extractErr(e: unknown) {
@@ -191,8 +189,16 @@ function makeChildColumns(parent: CategoryTreeItem): DataTableColumns<CategoryTr
     {
       title: '名称',
       key: 'name',
+      width: 200,
       ellipsis: { tooltip: true },
-      render: (r) => renderNameCell(r),
+      render: (r) => r.name ?? '—',
+    },
+    {
+      title: '图标',
+      key: 'icon',
+      width: 80,
+      align: 'center',
+      render: (r) => renderIconCell(r),
     },
     {
       title: '操作',
@@ -290,21 +296,34 @@ const columns = computed<DataTableColumns<CategoryTreeItem>>(() => [
           h(NEmpty, { size: 'small', description: '暂无子分类' }),
         )
       }
-      return h(NDataTable, {
-        columns: makeChildColumns(row),
-        data: row.children,
-        bordered: false,
-        singleLine: false,
-        size: 'medium',
-        rowKey: (r: CategoryTreeItem) => r.id,
-      })
+      return h(
+        'div',
+        { class: 'category-manage__expand-nested' },
+        h(NDataTable, {
+          class: 'category-manage__table',
+          columns: makeChildColumns(row),
+          data: row.children,
+          bordered: false,
+          singleLine: false,
+          size: 'medium',
+          rowKey: (r: CategoryTreeItem) => r.id,
+        }),
+      )
     },
   },
   {
     title: '名称',
     key: 'name',
+    width: 200,
     ellipsis: { tooltip: true },
-    render: (r) => renderNameCell(r),
+    render: (r) => r.name ?? '—',
+  },
+  {
+    title: '图标',
+    key: 'icon',
+    width: 80,
+    align: 'center',
+    render: (r) => renderIconCell(r),
   },
   {
     title: '操作',
@@ -427,6 +446,7 @@ onMounted(() => {
         <!-- 数据里用 children 存二级分类，但展示靠 expand 内嵌表格；必须改掉默认 childrenKey，
              否则 Naive 会把 children 再渲染成树形表格行，与展开区重复，看起来像三级且子行带「子分类」 -->
         <NDataTable
+          class="category-manage__table"
           :columns="columns"
           :data="rows"
           :bordered="false"
@@ -476,13 +496,28 @@ onMounted(() => {
 
 <style scoped>
 .category-manage__expand-empty {
-  padding: 12px 12px 12px 48px;
+  padding: 12px 12px 12px 72px;
 }
 
-.category-manage__name-cell {
+.category-manage__expand-nested {
+  padding: 4px 12px 12px 72px;
+}
+
+.category-manage__table :deep(.n-data-table-td) {
+  vertical-align: middle;
+}
+
+.category-manage__icon-cell {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  max-width: 100%;
+  justify-content: center;
+  line-height: 1;
+  min-height: 1.25em;
+}
+
+.category-manage__icon-cell :deep(.n-icon) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 </style>
