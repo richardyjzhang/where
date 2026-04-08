@@ -7,15 +7,22 @@ import com.zhangrichard.where.repository.CategoryRepository;
 import com.zhangrichard.where.repository.ProductRepository;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 @Service
 @RequiredArgsConstructor
@@ -81,14 +88,17 @@ public class ProductService {
     }
 
     @Transactional
-    public Product save(Product product) {
+    public Product save(Product product, MultipartFile coverFile) {
         validateNew(product);
         normalize(product);
+        if (coverFile != null && !coverFile.isEmpty()) {
+            product.setCoverImage(fileService.storeProductImage(coverFile));
+        }
         return productRepository.save(product);
     }
 
     @Transactional
-    public Product update(Long id, Product patch) {
+    public Product update(Long id, Product patch, MultipartFile coverFile, boolean removeCover) {
         Product existing =
                 productRepository
                         .findById(id)
@@ -106,7 +116,6 @@ public class ProductService {
         existing.setCategoryId(patch.getCategoryId());
         existing.setName(name);
         existing.setDescription(blankToNull(patch.getDescription()));
-        existing.setCoverImage(blankToNull(patch.getCoverImage()));
         if (patch.getProductType() != null) {
             existing.setProductType(patch.getProductType());
         }
@@ -115,6 +124,15 @@ public class ProductService {
         }
         existing.setUrl(blankToNull(patch.getUrl()));
         existing.setSortOrder(patch.getSortOrder());
+
+        if (coverFile != null && !coverFile.isEmpty()) {
+            fileService.deleteIfManaged(existing.getCoverImage());
+            existing.setCoverImage(fileService.storeProductImage(coverFile));
+        } else if (removeCover) {
+            fileService.deleteIfManaged(existing.getCoverImage());
+            existing.setCoverImage(null);
+        }
+
         return productRepository.save(existing);
     }
 
@@ -126,6 +144,39 @@ public class ProductService {
                         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "产品不存在"));
         fileService.deleteIfManaged(existing.getCoverImage());
         productRepository.deleteById(id);
+    }
+
+    /**
+     * 按产品 id 提供封面：本地文件则返回内容；若为 http(s) 外链则 302 跳转。
+     */
+    @Transactional(readOnly = true)
+    public ResponseEntity<?> serveProductCover(Long productId) {
+        Product p =
+                productRepository
+                        .findById(productId)
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        String stored = p.getCoverImage();
+        if (stored == null || stored.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        String s = stored.trim();
+        if (s.startsWith("http://") || s.startsWith("https://")) {
+            return ResponseEntity.status(HttpStatus.FOUND).location(URI.create(s)).build();
+        }
+        String rel = FileService.toRelativeUnderRootOrNull(s);
+        if (rel == null || !rel.startsWith("products/")) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        String filename = rel.substring("products/".length());
+        Resource body =
+                fileService
+                        .getProductImageResource(filename)
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        MediaType mediaType = fileService.probeImageMediaType(filename);
+        return ResponseEntity.ok()
+                .contentType(mediaType)
+                .cacheControl(CacheControl.maxAge(1, TimeUnit.DAYS).cachePublic())
+                .body(body);
     }
 
     private void validateNew(Product product) {

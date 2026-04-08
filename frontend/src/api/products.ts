@@ -15,15 +15,29 @@ export interface ProductItem {
   sortOrder: number | null
 }
 
-export interface ProductSaveBody {
+/** 与 multipart 表单字段一致（封面单独传 File，见 create/update） */
+export interface ProductFormFields {
   categoryId: number
   name: string
   description?: string | null
-  coverImage?: string | null
   productType: ProductType
   status: ProductStatus
   url?: string | null
   sortOrder?: number | null
+}
+
+function appendProductForm(fd: FormData, f: ProductFormFields) {
+  fd.append('categoryId', String(f.categoryId))
+  fd.append('name', f.name)
+  const desc = f.description?.trim()
+  if (desc) fd.append('description', desc)
+  fd.append('productType', f.productType)
+  fd.append('status', f.status)
+  const u = f.url?.trim()
+  if (u) fd.append('url', u)
+  if (f.sortOrder != null && f.sortOrder !== undefined) {
+    fd.append('sortOrder', String(f.sortOrder))
+  }
 }
 
 export async function listProductsApi(params?: {
@@ -35,13 +49,24 @@ export async function listProductsApi(params?: {
   return data
 }
 
-export async function createProductApi(body: ProductSaveBody) {
-  const { data } = await request.post<ProductItem>('/admin/products', body)
+export async function createProductApi(fields: ProductFormFields, cover?: File | null) {
+  const fd = new FormData()
+  appendProductForm(fd, fields)
+  if (cover) fd.append('cover', cover)
+  const { data } = await request.post<ProductItem>('/admin/products', fd)
   return data
 }
 
-export async function updateProductApi(id: number, body: ProductSaveBody) {
-  const { data } = await request.put<ProductItem>(`/admin/products/${id}`, body)
+export async function updateProductApi(
+  id: number,
+  fields: ProductFormFields,
+  opts?: { cover?: File | null; removeCover?: boolean },
+) {
+  const fd = new FormData()
+  appendProductForm(fd, fields)
+  if (opts?.cover) fd.append('cover', opts.cover)
+  if (opts?.removeCover) fd.append('removeCover', 'true')
+  const { data } = await request.put<ProductItem>(`/admin/products/${id}`, fd)
   return data
 }
 

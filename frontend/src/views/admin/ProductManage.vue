@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, h, onMounted, ref, watch } from 'vue'
+import { computed, h, onMounted, onUnmounted, ref, watch } from 'vue'
 import {
   NButton,
   NCascader,
@@ -32,7 +32,8 @@ import {
   type ProductType,
 } from '@/api/products'
 import { listCategoryTreeApi, type CategoryTreeItem } from '@/api/categories'
-import { uploadProductCoverApi } from '@/api/files'
+import { COVER_UPLOAD_ACCEPT, isAllowedCoverUploadFile } from '@/utils/coverUpload'
+import { coverImageSrc } from '@/utils/fileUrl'
 import {
   AddOutline,
   CheckmarkOutline,
@@ -76,7 +77,12 @@ const editing = ref<ProductItem | null>(null)
 const formCategoryPath = ref<number[] | null>(null)
 const formName = ref('')
 const formDescription = ref('')
-const formCoverImage = ref('')
+/** 编辑时从服务端带回的封面 URL，仅用于展示（提交时以 pendingCoverFile / removeCover 为准） */
+const serverCoverUrl = ref('')
+const pendingCoverFile = ref<File | null>(null)
+const coverBlobUrl = ref<string | null>(null)
+const coverRemoved = ref(false)
+const uploadResetKey = ref(0)
 const formProductType = ref<ProductType>('STANDARD_DELIVERY')
 const formStatus = ref<ProductStatus>('AVAILABLE')
 const formUrl = ref('')
@@ -84,6 +90,27 @@ const formSortOrder = ref<number | null>(null)
 const saving = ref(false)
 
 const modalTitle = computed(() => (editing.value ? '编辑产品' : '新增产品'))
+
+const displayCover = computed(
+  () =>
+    coverBlobUrl.value ||
+    coverImageSrc(editing.value?.id ?? null, serverCoverUrl.value) ||
+    '',
+)
+
+watch(pendingCoverFile, (f) => {
+  if (coverBlobUrl.value) {
+    URL.revokeObjectURL(coverBlobUrl.value)
+    coverBlobUrl.value = null
+  }
+  if (f) {
+    coverBlobUrl.value = URL.createObjectURL(f)
+  }
+})
+
+onUnmounted(() => {
+  if (coverBlobUrl.value) URL.revokeObjectURL(coverBlobUrl.value)
+})
 
 const cascaderOptions = computed<CascaderOption[]>(() =>
   categoryTree.value.map((root) => ({
@@ -183,7 +210,10 @@ function openCreate() {
   formCategoryPath.value = null
   formName.value = ''
   formDescription.value = ''
-  formCoverImage.value = ''
+  serverCoverUrl.value = ''
+  pendingCoverFile.value = null
+  coverRemoved.value = false
+  uploadResetKey.value += 1
   formProductType.value = 'STANDARD_DELIVERY'
   formStatus.value = 'AVAILABLE'
   formUrl.value = ''
@@ -196,7 +226,10 @@ function openEdit(row: ProductItem) {
   formCategoryPath.value = findPathForCategoryId(categoryTree.value, row.categoryId ?? 0)
   formName.value = row.name ?? ''
   formDescription.value = row.description ?? ''
-  formCoverImage.value = row.coverImage ?? ''
+  serverCoverUrl.value = row.coverImage ?? ''
+  pendingCoverFile.value = null
+  coverRemoved.value = false
+  uploadResetKey.value += 1
   formProductType.value = row.productType
   formStatus.value = row.status
   formUrl.value = row.url ?? ''
@@ -204,22 +237,28 @@ function openEdit(row: ProductItem) {
   showModal.value = true
 }
 
+/** 仅本地暂存，与表单一并提交 */
 function coverCustomRequest({ file, onFinish, onError }: UploadCustomRequestOptions) {
   const raw = file.file
   if (!raw) {
     onError()
     return
   }
-  uploadProductCoverApi(raw)
-    .then((res) => {
-      formCoverImage.value = res.url
-      onFinish()
-      message.success('图片已上传')
-    })
-    .catch(() => {
-      message.error('上传失败')
-      onError()
-    })
+  if (!isAllowedCoverUploadFile(raw)) {
+    message.warning('封面仅支持 PNG、JPG、JPEG')
+    onError()
+    return
+  }
+  pendingCoverFile.value = raw
+  coverRemoved.value = false
+  onFinish()
+}
+
+function clearCover() {
+  pendingCoverFile.value = null
+  serverCoverUrl.value = ''
+  coverRemoved.value = true
+  uploadResetKey.value += 1
 }
 
 async function submitForm() {
@@ -233,23 +272,29 @@ async function submitForm() {
     message.warning('请选择分类')
     return
   }
+  if (pendingCoverFile.value && !isAllowedCoverUploadFile(pendingCoverFile.value)) {
+    message.warning('封面仅支持 PNG、JPG、JPEG')
+    return
+  }
   saving.value = true
   try {
-    const body = {
+    const fields = {
       categoryId: cid,
       name,
       description: formDescription.value.trim() || null,
-      coverImage: formCoverImage.value.trim() || null,
       productType: formProductType.value,
       status: formStatus.value,
       url: formUrl.value.trim() || null,
       sortOrder: formSortOrder.value,
     }
     if (editing.value) {
-      await updateProductApi(editing.value.id, body)
+      await updateProductApi(editing.value.id, fields, {
+        cover: pendingCoverFile.value ?? undefined,
+        removeCover: coverRemoved.value && !pendingCoverFile.value,
+      })
       message.success('已保存')
     } else {
-      await createProductApi(body)
+      await createProductApi(fields, pendingCoverFile.value ?? undefined)
       message.success('已创建')
     }
     showModal.value = false
@@ -521,8 +566,8 @@ onMounted(async () => {
         <NFormItem label="封面图">
           <div class="product-manage__cover">
             <NImage
-              v-if="formCoverImage"
-              :src="formCoverImage"
+              v-if="displayCover"
+              :src="displayCover"
               width="120"
               object-fit="cover"
               class="product-manage__cover-preview"
@@ -530,16 +575,17 @@ onMounted(async () => {
             />
             <div class="product-manage__cover-upload">
               <NUpload
+                :key="uploadResetKey"
                 :max="1"
                 list-type="image-card"
-                accept=".jpg,.jpeg,.png,.gif,.webp,image/jpeg,image/png,image/gif,image/webp"
+                :accept="COVER_UPLOAD_ACCEPT"
                 :custom-request="coverCustomRequest"
               />
               <NButton
-                v-if="formCoverImage"
+                v-if="displayCover"
                 size="tiny"
                 quaternary
-                @click="formCoverImage = ''"
+                @click="clearCover"
               >
                 清除封面
               </NButton>
