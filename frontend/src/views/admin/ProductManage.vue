@@ -175,12 +175,6 @@ async function loadProducts() {
   }
 }
 
-function resetFilters() {
-  filterCategoryPath.value = null
-  filterType.value = null
-  filterStatus.value = null
-}
-
 function openCreate() {
   editing.value = null
   formCategoryPath.value = null
@@ -438,7 +432,6 @@ onMounted(async () => {
             { label: '维护中', value: 'MAINTENANCE' },
           ]"
         />
-        <NButton size="small" secondary @click="resetFilters">重置</NButton>
       </div>
 
       <NSpin :show="loading">
@@ -547,7 +540,8 @@ onMounted(async () => {
 }
 
 .product-manage__filter-cascader {
-  width: 212px;
+  width: 240px;
+  min-width: 200px;
   flex: 0 0 auto;
 }
 
