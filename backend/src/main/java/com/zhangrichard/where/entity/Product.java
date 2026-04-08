@@ -4,8 +4,6 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.LocalDateTime;
-
 @Getter
 @Setter
 @Entity
@@ -26,16 +24,18 @@ public class Product {
     @Column(name = "cover_image")
     private String coverImage;
 
-    /** 预留：具体字段后续定 */
-    @Column(name = "content_json", columnDefinition = "TEXT")
-    private String contentJson;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "product_type", nullable = false, length = 32)
+    private ProductType productType = ProductType.STANDARD_DELIVERY;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 32)
+    private ProductStatus status = ProductStatus.AVAILABLE;
+
+    /** 外链地址 */
+    @Column(length = 1024)
+    private String url;
 
     @Column(name = "sort_order")
     private Integer sortOrder;
-
-    @Column(name = "created_at")
-    private LocalDateTime createdAt;
-
-    @Column(name = "updated_at")
-    private LocalDateTime updatedAt;
 }

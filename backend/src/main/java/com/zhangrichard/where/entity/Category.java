@@ -1,11 +1,8 @@
 package com.zhangrichard.where.entity;
 
-import com.zhangrichard.where.enums.CategoryType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -19,19 +16,13 @@ public class Category {
 
     private String name;
 
-    /** 父分类 id，null 表示主类型 */
+    /** 父分类 id，null 表示顶层 */
     @Column(name = "parent_id")
     private Long parentId;
-
-    @Enumerated(EnumType.STRING)
-    private CategoryType type;
 
     @Column(name = "sort_order")
     private Integer sortOrder;
 
-    @Column(name = "created_at")
-    private LocalDateTime createdAt;
-
-    @Column(name = "updated_at")
-    private LocalDateTime updatedAt;
+    /** 前端图标组件名，如 HomeOutline（@vicons/ionicons5 Outline） */
+    private String icon;
 }

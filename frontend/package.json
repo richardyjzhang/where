@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "gen:icons": "node scripts/gen-ionicons-outline-names.mjs"
   },
   "dependencies": {
     "@vicons/ionicons5": "^0.13.0",

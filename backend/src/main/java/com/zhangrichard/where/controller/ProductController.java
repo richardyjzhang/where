@@ -20,7 +20,8 @@ public class ProductController {
     @GetMapping
     public List<Product> list(
             @RequestParam(required = false) Long categoryId,
-            @RequestParam(required = false) String type) {
-        return productService.list(categoryId, type);
+            @RequestParam(required = false) String type,
+            @RequestParam(required = false) String status) {
+        return productService.list(categoryId, type, status);
     }
 }

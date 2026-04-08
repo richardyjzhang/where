@@ -21,16 +21,14 @@ CREATE TABLE IF NOT EXISTS `user` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------------
--- 分类：树形 parent_id；type 为枚举字符串 STANDARD_DELIVERY / PROJECT_CASE
+-- 分类：树形 parent_id（两级）
 -- ---------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `category` (
   `id` BIGINT NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(255) NULL,
   `parent_id` BIGINT NULL COMMENT '父分类 id，NULL 表示顶层',
-  `type` VARCHAR(255) NULL COMMENT 'STANDARD_DELIVERY | PROJECT_CASE',
   `sort_order` INT NULL,
-  `created_at` DATETIME(6) NULL,
-  `updated_at` DATETIME(6) NULL,
+  `icon` VARCHAR(128) NULL COMMENT '前端图标名，如 HomeOutline',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -43,9 +41,9 @@ CREATE TABLE IF NOT EXISTS `product` (
   `name` VARCHAR(255) NULL,
   `description` VARCHAR(255) NULL,
   `cover_image` VARCHAR(255) NULL,
-  `content_json` TEXT NULL COMMENT '扩展 JSON',
+  `product_type` VARCHAR(32) NOT NULL DEFAULT 'STANDARD_DELIVERY' COMMENT 'STANDARD_DELIVERY=标准交付, PROJECT_CASE=项目案例',
+  `status` VARCHAR(32) NOT NULL DEFAULT 'AVAILABLE' COMMENT 'AVAILABLE=可用, MAINTENANCE=维护中',
+  `url` VARCHAR(1024) NULL COMMENT '链接地址',
   `sort_order` INT NULL,
-  `created_at` DATETIME(6) NULL,
-  `updated_at` DATETIME(6) NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
