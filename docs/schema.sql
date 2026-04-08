@@ -1,6 +1,5 @@
 -- 企业产品及案例展示系统 - 数据库定义（与 backend 实体对齐；开发环境也可用 spring.jpa.hibernate.ddl-auto=update 自动建表）
 -- MySQL 8.x，字符集 utf8mb4
--- 登录口令不在库中保存；admin 账号为按日动态明文（见 AuthService），与前端 SHA-256("admin"+明文) 比对
 
 CREATE DATABASE IF NOT EXISTS `where`
   DEFAULT CHARACTER SET utf8mb4
@@ -20,9 +19,6 @@ CREATE TABLE IF NOT EXISTS `user` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_user_username` (`username`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- 若从旧版（含 password_hash）升级，可执行：
--- ALTER TABLE `user` DROP COLUMN `password_hash`;
 
 -- ---------------------------------------------------------------------------
 -- 分类：树形 parent_id；type 为枚举字符串 STANDARD_DELIVERY / PROJECT_CASE

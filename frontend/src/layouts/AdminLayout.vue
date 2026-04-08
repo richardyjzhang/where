@@ -24,6 +24,7 @@ async function handleLogout() {
       <NSpace vertical>
         <RouterLink :to="{ name: 'admin-categories' }">分类管理</RouterLink>
         <RouterLink :to="{ name: 'admin-products' }">产品管理</RouterLink>
+        <RouterLink :to="{ name: 'admin-users' }">用户管理</RouterLink>
       </NSpace>
     </NLayoutSider>
     <NLayout>
