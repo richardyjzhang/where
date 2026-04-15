@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, provide, ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import {
   NLayout,
   NLayoutHeader,
@@ -8,16 +8,46 @@ import {
   NMenu,
   NSpin,
   NEmpty,
+  NIcon,
+  NButton,
+  NAvatar,
 } from 'naive-ui'
+import { LogOutOutline } from '@vicons/ionicons5'
 import type { MenuOption } from 'naive-ui'
 import { listCategoryTreeApi, type CategoryTreeItem } from '@/api/categories'
+import { logoutApi } from '@/api/auth'
 import { THEME_PRIMARY } from '@/theme'
 import { renderCategoryIcon } from '@/utils/iconRenderer'
 import { catalogSelectedCategoryIdKey } from '@/views/catalog/catalogKeys'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
+const router = useRouter()
 const isLoggedIn = computed(() => !!auth.token)
+
+const displayName = computed(() => {
+  const n = auth.nickname?.trim()
+  if (n) return n
+  const u = auth.username?.trim()
+  if (u) return u
+  return '已登录'
+})
+
+const avatarText = computed(() => {
+  const label = auth.nickname?.trim() || auth.username?.trim()
+  if (!label) return '用'
+  return label.slice(0, 1)
+})
+
+async function handleLogout() {
+  try {
+    await logoutApi()
+  } catch {
+    /* 仍清除本地态 */
+  }
+  auth.logout()
+  await router.push({ name: 'login' })
+}
 
 const baseUrl = import.meta.env.BASE_URL
 const brochureIconUrl = `${baseUrl}catalog-brochure.svg`
@@ -105,7 +135,7 @@ onMounted(() => {
           />
         </div>
         <h1 class="catalog-header__titles">
-          <RouterLink v-if="isLoggedIn" :to="{ name: 'admin-categories' }" class="catalog-header__title-link">
+          <RouterLink v-if="auth.admin" :to="{ name: 'admin-categories' }" class="catalog-header__title-link">
             <span class="catalog-header__title">产品目录</span>
             <span class="catalog-header__dot" aria-hidden="true">·</span>
             <span class="catalog-header__subtitle">浏览产品与案例</span>
@@ -118,6 +148,34 @@ onMounted(() => {
         </h1>
       </div>
       <div class="catalog-header__spacer" aria-hidden="true" />
+
+      <div v-if="isLoggedIn" class="catalog-header__actions">
+        <span class="catalog-header__user-label">{{ displayName }}</span>
+        <NAvatar
+          :size="32"
+          round
+          :style="{
+            background: '#fff',
+            color: THEME_PRIMARY,
+            fontWeight: 700,
+            fontSize: '14px',
+          }"
+        >
+          {{ avatarText }}
+        </NAvatar>
+        <NButton
+          quaternary
+          circle
+          size="small"
+          title="退出登录"
+          class="catalog-header__logout"
+          @click="handleLogout"
+        >
+          <template #icon>
+            <NIcon :size="18"><LogOutOutline /></NIcon>
+          </template>
+        </NButton>
+      </div>
     </NLayoutHeader>
 
     <NLayoutContent class="catalog-main">
@@ -250,6 +308,30 @@ onMounted(() => {
 .catalog-header__spacer {
   flex: 1;
   min-width: 0;
+}
+
+.catalog-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.catalog-header__user-label {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.85);
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.catalog-header__logout {
+  color: rgba(255, 255, 255, 0.75) !important;
+}
+
+.catalog-header__logout:hover {
+  color: #fff !important;
 }
 
 /*
