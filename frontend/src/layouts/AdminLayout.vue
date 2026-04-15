@@ -75,9 +75,11 @@ async function handleLogout() {
           />
         </div>
         <h1 class="admin-header__titles">
-          <span class="admin-header__title">管理后台</span>
-          <span class="admin-header__dot" aria-hidden="true">·</span>
-          <span class="admin-header__subtitle">产品册与账号</span>
+          <RouterLink :to="{ name: 'catalog' }" class="admin-header__title-link">
+            <span class="admin-header__title">管理后台</span>
+            <span class="admin-header__dot" aria-hidden="true">·</span>
+            <span class="admin-header__subtitle">产品册与账号</span>
+          </RouterLink>
         </h1>
       </div>
 
@@ -201,6 +203,19 @@ async function handleLogout() {
   .admin-header__subtitle {
     font-size: 13px;
   }
+}
+
+.admin-header__title-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  text-decoration: none;
+  color: inherit;
+  transition: opacity 0.15s;
+}
+.admin-header__title-link:hover {
+  opacity: 0.85;
 }
 
 .admin-header__dot {

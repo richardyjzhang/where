@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, provide, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import {
   NLayout,
   NLayoutHeader,
@@ -13,6 +14,10 @@ import { listCategoryTreeApi, type CategoryTreeItem } from '@/api/categories'
 import { THEME_PRIMARY } from '@/theme'
 import { renderCategoryIcon } from '@/utils/iconRenderer'
 import { catalogSelectedCategoryIdKey } from '@/views/catalog/catalogKeys'
+import { useAuthStore } from '@/stores/auth'
+
+const auth = useAuthStore()
+const isLoggedIn = computed(() => !!auth.token)
 
 const baseUrl = import.meta.env.BASE_URL
 const brochureIconUrl = `${baseUrl}catalog-brochure.svg`
@@ -100,9 +105,16 @@ onMounted(() => {
           />
         </div>
         <h1 class="catalog-header__titles">
-          <span class="catalog-header__title">产品目录</span>
-          <span class="catalog-header__dot" aria-hidden="true">·</span>
-          <span class="catalog-header__subtitle">浏览产品与案例</span>
+          <RouterLink v-if="isLoggedIn" :to="{ name: 'admin-categories' }" class="catalog-header__title-link">
+            <span class="catalog-header__title">产品目录</span>
+            <span class="catalog-header__dot" aria-hidden="true">·</span>
+            <span class="catalog-header__subtitle">浏览产品与案例</span>
+          </RouterLink>
+          <template v-else>
+            <span class="catalog-header__title">产品目录</span>
+            <span class="catalog-header__dot" aria-hidden="true">·</span>
+            <span class="catalog-header__subtitle">浏览产品与案例</span>
+          </template>
         </h1>
       </div>
       <div class="catalog-header__spacer" aria-hidden="true" />
@@ -214,6 +226,19 @@ onMounted(() => {
   .catalog-header__subtitle {
     font-size: 13px;
   }
+}
+
+.catalog-header__title-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  text-decoration: none;
+  color: inherit;
+  transition: opacity 0.15s;
+}
+.catalog-header__title-link:hover {
+  opacity: 0.85;
 }
 
 .catalog-header__dot {
