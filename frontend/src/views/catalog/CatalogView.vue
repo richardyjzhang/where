@@ -196,7 +196,7 @@ function openLink(url: string | null | undefined) {
 /* 图片区 */
 .card__media {
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 16 / 8;
   background: #f0f1f3;
   overflow: hidden;
   display: flex;
