@@ -15,7 +15,23 @@ request.interceptors.request.use((config) => {
 
 request.interceptors.response.use(
   (res) => res,
-  (err) => Promise.reject(err),
+  (err) => {
+    if (err.response?.status === 401) {
+      const isLoginRequest = err.config?.url?.includes('/auth/login')
+      if (!isLoginRequest) {
+        localStorage.removeItem('where_satoken')
+        localStorage.removeItem('where_username')
+        localStorage.removeItem('where_nickname')
+        const current = window.location.pathname
+        const base = import.meta.env.BASE_URL || '/'
+        const loginPath = `${base}login`.replace(/\/+/g, '/')
+        if (current !== loginPath) {
+          window.location.href = `${loginPath}?redirect=${encodeURIComponent(current)}`
+        }
+      }
+    }
+    return Promise.reject(err)
+  },
 )
 
 export default request
