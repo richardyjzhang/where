@@ -19,6 +19,7 @@ public class Product {
 
     private String name;
 
+    @Column(columnDefinition = "TEXT")
     private String description;
 
     @Column(name = "cover_image")
