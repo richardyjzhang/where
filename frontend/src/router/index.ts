@@ -53,8 +53,12 @@ router.beforeEach((to, _from, next) => {
     next({ name: 'login', query: { redirect: to.fullPath } })
     return
   }
+  if (to.meta.requiresAuth && !auth.admin) {
+    next({ name: 'catalog' })
+    return
+  }
   if (to.name === 'login' && auth.token) {
-    next({ name: 'admin-categories' })
+    next(auth.admin ? { name: 'admin-categories' } : { name: 'catalog' })
     return
   }
   next()

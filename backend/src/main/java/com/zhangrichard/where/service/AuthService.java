@@ -20,19 +20,18 @@ import java.util.Optional;
 public class AuthService {
 
     private static final String SESSION_USERNAME = "username";
-    private static final String ADMIN_USERNAME = "admin";
     private static final ZoneId SERVER_ZONE = ZoneId.of("Asia/Shanghai");
 
     private final UserRepository userRepository;
 
     /**
-     * admin 专用动态明文口令：admin + 两位(月-1) + 两位(日-1)，例如 4月10日 → admin0309。
-     * 与前端约定：传输 SHA-256("admin" + 明文)。
+     * 动态明文口令：username + 两位(月-1) + 两位(日-1)，例如 4月10日 → username0309。
+     * 与前端约定：传输 SHA-256(username + 明文)。
      */
-    static String expectedPlainPasswordForAdmin(LocalDate today) {
+    static String expectedPlainPassword(String username, LocalDate today) {
         int mm = today.getMonthValue() - 1;
         int dd = today.getDayOfMonth() - 1;
-        return String.format("admin%02d%02d", mm, dd);
+        return String.format("%s%02d%02d", username, mm, dd);
     }
 
     public LoginResponse login(String username, String passwordHash) {
@@ -45,19 +44,15 @@ public class AuthService {
         }
         passwordHash = passwordHash.trim().toLowerCase();
 
-        if (!ADMIN_USERNAME.equalsIgnoreCase(username)) {
-            throw unauthorized();
-        }
-
-        Optional<User> opt = userRepository.findByUsername(ADMIN_USERNAME);
+        Optional<User> opt = userRepository.findByUsername(username);
         if (opt.isEmpty()) {
             throw unauthorized();
         }
         User user = opt.get();
 
         LocalDate today = LocalDate.now(SERVER_ZONE);
-        String expectedPlain = expectedPlainPasswordForAdmin(today);
-        String expectedHash = PasswordHasher.sha256HexUtf8("admin" + expectedPlain);
+        String expectedPlain = expectedPlainPassword(username, today);
+        String expectedHash = PasswordHasher.sha256HexUtf8(username + expectedPlain);
         if (!PasswordHasher.hexEqualsConstantTime(passwordHash, expectedHash)) {
             throw unauthorized();
         }

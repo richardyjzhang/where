@@ -5,7 +5,7 @@ export function sha256HexUtf8(text: string): string {
   return sha256(text)
 }
 
-/** 登录口令哈希：SHA-256("admin" + 明文密码) */
-export function loginPasswordHash(plainPassword: string): string {
-  return sha256('admin' + plainPassword)
+/** 登录口令哈希：SHA-256(username + 明文密码) */
+export function loginPasswordHash(username: string, plainPassword: string): string {
+  return sha256(username + plainPassword)
 }

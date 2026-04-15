@@ -12,6 +12,7 @@ public class SaTokenConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new SaInterceptor(handle -> StpUtil.checkLogin()))
-                .addPathPatterns("/api/admin/**");
+                .addPathPatterns("/api/**")
+                .excludePathPatterns("/api/auth/login");
     }
 }

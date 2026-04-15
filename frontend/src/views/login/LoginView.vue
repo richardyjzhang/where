@@ -101,15 +101,17 @@ async function handleLogin() {
 
   loading.value = true
   try {
-    const passwordHash = loginPasswordHash(password.value)
+    const passwordHash = loginPasswordHash(u, password.value)
     const res = await loginApi(u, passwordHash)
-    auth.setSession(res.token, res.username, res.nickname)
+    auth.setSession(res.token, res.username, res.nickname, res.admin)
 
     const redir = route.query.redirect
     if (typeof redir === 'string' && redir.startsWith('/') && !redir.startsWith('//')) {
       await router.replace(redir)
-    } else {
+    } else if (res.admin) {
       await router.replace({ name: 'admin-categories' })
+    } else {
+      await router.replace({ name: 'catalog' })
     }
   } catch (e) {
     const ax = e as AxiosError<{ message?: string }>
