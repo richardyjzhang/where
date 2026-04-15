@@ -34,6 +34,9 @@ public class FileService {
 
     private static final String PRODUCT_SUBDIR = "products";
 
+    /** 站点展示图（登录背景、icon 等） */
+    public static final String SITE_SUBDIR = "site";
+
     /** 上传封面允许的扩展名（小写比较，jpeg 落盘为 .jpg） */
     private static final Set<String> UPLOAD_ALLOWED_EXT = Set.of("jpg", "jpeg", "png");
 
@@ -82,6 +85,29 @@ public class FileService {
 
     public String storeProductImage(MultipartFile file) {
         return storeUnderSubdir(PRODUCT_SUBDIR, file);
+    }
+
+    public String storeSiteImage(MultipartFile file) {
+        return storeUnderSubdir(SITE_SUBDIR, file);
+    }
+
+    /**
+     * 解析 {@code site/} 下已存在的图片文件；{@code filename} 仅为文件名（不含目录）。
+     */
+    public Optional<Resource> getSiteImageResource(String filename) {
+        if (!isSafeProductStoredName(filename)) {
+            return Optional.empty();
+        }
+        Path root = Paths.get(storageProperties.getRootPath()).toAbsolutePath().normalize();
+        Path siteDir = root.resolve(SITE_SUBDIR).normalize();
+        Path resolved = siteDir.resolve(filename).normalize();
+        if (!resolved.startsWith(siteDir)) {
+            return Optional.empty();
+        }
+        if (!Files.isRegularFile(resolved)) {
+            return Optional.empty();
+        }
+        return Optional.of(new FileSystemResource(resolved));
     }
 
     /**

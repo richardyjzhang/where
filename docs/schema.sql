@@ -48,3 +48,17 @@ CREATE TABLE IF NOT EXISTS `product` (
   `sort_order` INT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------------
+-- 站点展示配置：单行四列（id 固定为 1）
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `site_config` (
+  `id` BIGINT NOT NULL DEFAULT 1,
+  `login_bg` VARCHAR(255) NULL COMMENT '登录页背景图文件路径',
+  `login_icon` VARCHAR(255) NULL COMMENT '登录页 icon 文件路径',
+  `company_icon` VARCHAR(255) NULL COMMENT '公司 icon 文件路径',
+  `system_name` VARCHAR(255) NULL COMMENT '系统名称（顶栏）',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO `site_config` (`id`) VALUES (1);

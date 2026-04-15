@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import {
   NLayout,
@@ -14,13 +14,28 @@ import {
   CubeOutline,
   PeopleOutline,
   LogOutOutline,
+  SettingsOutline,
 } from '@vicons/ionicons5'
 import { useAuthStore } from '@/stores/auth'
 import { logoutApi } from '@/api/auth'
+import { fetchCompanyIconBlobUrl, getSystemNameApi } from '@/api/siteConfig'
 import { THEME_PRIMARY } from '@/theme'
 
 const baseUrl = import.meta.env.BASE_URL
 const brochureIconUrl = `${baseUrl}catalog-brochure.svg`
+
+const DEFAULT_ADMIN_TITLE = '管理后台'
+
+const headerMainTitle = ref(DEFAULT_ADMIN_TITLE)
+const companyIconBlobUrl = ref<string | null>(null)
+let revokeCompanyIcon: string | null = null
+
+const headerBrandIconSrc = computed(() => companyIconBlobUrl.value ?? brochureIconUrl)
+const headerBrandIconClass = computed(() =>
+  companyIconBlobUrl.value
+    ? 'admin-header__brochure-icon admin-header__brochure-icon--custom'
+    : 'admin-header__brochure-icon',
+)
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -29,6 +44,7 @@ const navItems = [
   { name: 'admin-categories' as const, label: '分类管理', icon: LayersOutline },
   { name: 'admin-products' as const, label: '产品管理', icon: CubeOutline },
   { name: 'admin-users' as const, label: '用户管理', icon: PeopleOutline },
+  { name: 'admin-site-config' as const, label: '系统配置', icon: SettingsOutline },
 ]
 
 /** 顶栏展示：优先昵称，否则登录名 */
@@ -55,6 +71,27 @@ async function handleLogout() {
   auth.logout()
   await router.push({ name: 'login' })
 }
+
+onMounted(async () => {
+  try {
+    const name = await getSystemNameApi()
+    if (name) headerMainTitle.value = name
+  } catch {
+    /* 忽略：未配置或无权限时保持默认 */
+  }
+  const u = await fetchCompanyIconBlobUrl()
+  if (u) {
+    revokeCompanyIcon = u
+    companyIconBlobUrl.value = u
+  }
+})
+
+onUnmounted(() => {
+  if (revokeCompanyIcon) {
+    URL.revokeObjectURL(revokeCompanyIcon)
+    revokeCompanyIcon = null
+  }
+})
 </script>
 
 <template>
@@ -65,20 +102,16 @@ async function handleLogout() {
       :style="{ background: THEME_PRIMARY }"
     >
       <div class="admin-header__brand">
-        <div class="admin-header__logo" role="img" aria-label="企业画册">
-          <img
-            class="admin-header__brochure-icon"
-            :src="brochureIconUrl"
-            width="22"
-            height="22"
-            alt=""
-          />
-        </div>
+        <img
+          :class="headerBrandIconClass"
+          :src="headerBrandIconSrc"
+          alt=""
+        />
         <h1 class="admin-header__titles">
           <RouterLink :to="{ name: 'catalog' }" class="admin-header__title-link">
-            <span class="admin-header__title">管理后台</span>
+            <span class="admin-header__title">{{ headerMainTitle }}</span>
             <span class="admin-header__dot" aria-hidden="true">·</span>
-            <span class="admin-header__subtitle">产品册与账号</span>
+            <span class="admin-header__subtitle">管理后台</span>
           </RouterLink>
         </h1>
       </div>
@@ -160,37 +193,32 @@ async function handleLogout() {
   flex-shrink: 0;
 }
 
-.admin-header__logo {
-  flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--app-radius);
-  background: rgba(255, 255, 255, 0.2);
-}
-
 .admin-header__brochure-icon {
   display: block;
-  width: 22px;
-  height: 22px;
+  flex-shrink: 0;
+  max-height: 36px;
+  max-width: 120px;
   object-fit: contain;
   filter: brightness(0) invert(1);
   opacity: 0.95;
+}
+
+.admin-header__brochure-icon--custom {
+  filter: none;
+  opacity: 1;
 }
 
 .admin-header__titles {
   margin: 0;
   min-width: 0;
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
   gap: 0 6px;
   font-size: clamp(15px, 2.5vw, 18px);
   font-weight: 700;
   color: #fff;
   letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
 .admin-header__subtitle {
@@ -207,7 +235,6 @@ async function handleLogout() {
 
 .admin-header__title-link {
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
   gap: 0 6px;
   text-decoration: none;

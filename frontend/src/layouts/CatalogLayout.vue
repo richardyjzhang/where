@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, provide, ref } from 'vue'
+import { computed, onMounted, onUnmounted, provide, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import {
   NLayout,
@@ -16,6 +16,7 @@ import { LogOutOutline } from '@vicons/ionicons5'
 import type { MenuOption } from 'naive-ui'
 import { listCategoryTreeApi, type CategoryTreeItem } from '@/api/categories'
 import { logoutApi } from '@/api/auth'
+import { fetchCompanyIconBlobUrl, getSystemNameApi } from '@/api/siteConfig'
 import { THEME_PRIMARY } from '@/theme'
 import { renderCategoryIcon } from '@/utils/iconRenderer'
 import { catalogSelectedCategoryIdKey } from '@/views/catalog/catalogKeys'
@@ -51,6 +52,19 @@ async function handleLogout() {
 
 const baseUrl = import.meta.env.BASE_URL
 const brochureIconUrl = `${baseUrl}catalog-brochure.svg`
+
+const DEFAULT_CATALOG_TITLE = '产品目录'
+
+const headerMainTitle = ref(DEFAULT_CATALOG_TITLE)
+const companyIconBlobUrl = ref<string | null>(null)
+let revokeCompanyIcon: string | null = null
+
+const headerBrandIconSrc = computed(() => companyIconBlobUrl.value ?? brochureIconUrl)
+const headerBrandIconClass = computed(() =>
+  companyIconBlobUrl.value
+    ? 'catalog-header__brochure-icon catalog-header__brochure-icon--custom'
+    : 'catalog-header__brochure-icon',
+)
 
 const loading = ref(false)
 const tree = ref<CategoryTreeItem[]>([])
@@ -111,8 +125,32 @@ async function loadCategories() {
   }
 }
 
+async function loadSiteBranding() {
+  if (!auth.token) return
+  try {
+    const name = await getSystemNameApi()
+    if (name) headerMainTitle.value = name
+  } catch {
+    /* 忽略 */
+  }
+  const u = await fetchCompanyIconBlobUrl()
+  if (u) {
+    if (revokeCompanyIcon) URL.revokeObjectURL(revokeCompanyIcon)
+    revokeCompanyIcon = u
+    companyIconBlobUrl.value = u
+  }
+}
+
 onMounted(() => {
   loadCategories()
+  loadSiteBranding()
+})
+
+onUnmounted(() => {
+  if (revokeCompanyIcon) {
+    URL.revokeObjectURL(revokeCompanyIcon)
+    revokeCompanyIcon = null
+  }
 })
 </script>
 
@@ -125,25 +163,21 @@ onMounted(() => {
       :style="{ background: THEME_PRIMARY }"
     >
       <div class="catalog-header__brand">
-        <div class="catalog-header__logo" role="img" aria-label="企业画册">
-          <img
-            class="catalog-header__brochure-icon"
-            :src="brochureIconUrl"
-            width="22"
-            height="22"
-            alt=""
-          />
-        </div>
+        <img
+          :class="headerBrandIconClass"
+          :src="headerBrandIconSrc"
+          alt=""
+        />
         <h1 class="catalog-header__titles">
           <RouterLink v-if="auth.admin" :to="{ name: 'admin-categories' }" class="catalog-header__title-link">
-            <span class="catalog-header__title">产品目录</span>
+            <span class="catalog-header__title">{{ headerMainTitle }}</span>
             <span class="catalog-header__dot" aria-hidden="true">·</span>
-            <span class="catalog-header__subtitle">浏览产品与案例</span>
+            <span class="catalog-header__subtitle">案例展示</span>
           </RouterLink>
           <template v-else>
-            <span class="catalog-header__title">产品目录</span>
+            <span class="catalog-header__title">{{ headerMainTitle }}</span>
             <span class="catalog-header__dot" aria-hidden="true">·</span>
-            <span class="catalog-header__subtitle">浏览产品与案例</span>
+            <span class="catalog-header__subtitle">案例展示</span>
           </template>
         </h1>
       </div>
@@ -241,37 +275,32 @@ onMounted(() => {
   flex-shrink: 0;
 }
 
-.catalog-header__logo {
-  flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--app-radius);
-  background: rgba(255, 255, 255, 0.2);
-}
-
 .catalog-header__brochure-icon {
   display: block;
-  width: 22px;
-  height: 22px;
+  flex-shrink: 0;
+  max-height: 36px;
+  max-width: 120px;
   object-fit: contain;
   filter: brightness(0) invert(1);
   opacity: 0.95;
+}
+
+.catalog-header__brochure-icon--custom {
+  filter: none;
+  opacity: 1;
 }
 
 .catalog-header__titles {
   margin: 0;
   min-width: 0;
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
   gap: 0 6px;
   font-size: clamp(15px, 2.5vw, 18px);
   font-weight: 700;
   color: #fff;
   letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
 .catalog-header__subtitle {
@@ -288,7 +317,6 @@ onMounted(() => {
 
 .catalog-header__title-link {
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
   gap: 0 6px;
   text-decoration: none;

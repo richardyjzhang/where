@@ -42,6 +42,11 @@ const router = createRouter({
           name: 'admin-users',
           component: () => import('@/views/admin/UserManage.vue'),
         },
+        {
+          path: 'site-config',
+          name: 'admin-site-config',
+          component: () => import('@/views/admin/SiteConfigManage.vue'),
+        },
       ],
     },
   ],

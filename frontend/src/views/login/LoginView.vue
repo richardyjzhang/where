@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   NForm,
@@ -17,6 +17,7 @@ import {
 } from '@vicons/ionicons5'
 import { loginPasswordHash } from '@/utils/passwordHash'
 import { loginApi } from '@/api/auth'
+import { loginBgImageUrl, loginIconImageUrl } from '@/api/siteConfig'
 import { useAuthStore } from '@/stores/auth'
 import { THEME_PRIMARY } from '@/theme'
 import type { AxiosError } from 'axios'
@@ -28,7 +29,38 @@ const auth = useAuthStore()
 
 const baseUrl = import.meta.env.BASE_URL
 const brochureIconUrl = `${baseUrl}catalog-brochure.svg`
-const bgStyle = `linear-gradient(135deg, #070d14 0%, ${THEME_PRIMARY} 48%, #050a10 100%), url('${baseUrl}bg.png')`
+
+/** 服务端有配置且可加载时用登录页背景图，否则沿用默认 bg.png */
+const useCustomLoginBg = ref(false)
+const loginIconSrc = ref(brochureIconUrl)
+
+const bgStyle = computed(() => {
+  if (useCustomLoginBg.value) {
+    return `url('${loginBgImageUrl()}')`
+  }
+  const gradient = `linear-gradient(135deg, #070d14 0%, ${THEME_PRIMARY} 48%, #050a10 100%)`
+  return `${gradient}, url('${baseUrl}bg.png')`
+})
+
+onMounted(() => {
+  const probeBg = new Image()
+  probeBg.onload = () => {
+    useCustomLoginBg.value = true
+  }
+  probeBg.onerror = () => {
+    useCustomLoginBg.value = false
+  }
+  probeBg.src = loginBgImageUrl()
+
+  const probeIcon = new Image()
+  probeIcon.onload = () => {
+    loginIconSrc.value = loginIconImageUrl()
+  }
+  probeIcon.onerror = () => {
+    loginIconSrc.value = brochureIconUrl
+  }
+  probeIcon.src = loginIconImageUrl()
+})
 
 const username = ref('')
 const password = ref('')
@@ -144,18 +176,12 @@ async function handleLogin() {
     <div class="login-card-wrap">
       <div class="login-card">
         <div class="login-title-row">
-          <div class="login-icon-box" role="img" aria-label="企业画册">
-            <img
-              class="login-brochure-icon"
-              :src="brochureIconUrl"
-              width="36"
-              height="36"
-              alt=""
-            />
-          </div>
-          <div class="login-titles">
-            <h1 class="login-h1">企业产品及案例展示系统</h1>
-          </div>
+          <img
+            class="login-brochure-icon"
+            :src="loginIconSrc"
+            alt=""
+          />
+          <h1 class="login-h1">企业产品及案例展示系统</h1>
         </div>
 
         <div class="login-divider" />
@@ -279,11 +305,12 @@ async function handleLogin() {
   position: relative;
   z-index: 10;
   width: 100%;
-  max-width: 28rem;
-  margin-left: clamp(1rem, 66%, calc(100% - 26rem));
+  max-width: 25rem;
+  margin: 0 auto;
   min-height: 100%;
   display: flex;
   align-items: center;
+  justify-content: center;
   padding: 1rem;
   box-sizing: border-box;
 }
@@ -292,34 +319,24 @@ async function handleLogin() {
   width: 100%;
   border-radius: 1.125rem;
   padding: 2rem;
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: #fff;
+  border: none;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
   box-sizing: border-box;
 }
 
 .login-title-row {
   display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 0.75rem;
   margin-bottom: 1.75rem;
 }
 
-.login-icon-box {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 0.875rem;
-  background: rgba(28, 77, 141, 0.12);
-}
-
 .login-brochure-icon {
   display: block;
-  width: 36px;
-  height: 36px;
+  max-width: 80%;
+  max-height: 64px;
   object-fit: contain;
 }
 
@@ -331,6 +348,7 @@ async function handleLogin() {
   line-height: 1.35;
   color: var(--theme-primary);
   font-family: var(--sans, system-ui, sans-serif);
+  text-align: center;
 }
 
 .login-sub {
@@ -421,8 +439,8 @@ async function handleLogin() {
 
 @media (prefers-color-scheme: dark) {
   .login-card {
-    background: rgba(30, 32, 40, 0.88);
-    border-color: rgba(255, 255, 255, 0.12);
+    background: #1e2028;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
   }
 
   .login-h1 {
