@@ -1,8 +1,5 @@
 package com.zhangrichard.where.service;
 
-import com.zhangrichard.where.dto.UserCreateRequest;
-import com.zhangrichard.where.dto.UserItemDto;
-import com.zhangrichard.where.dto.UserUpdateRequest;
 import com.zhangrichard.where.entity.User;
 import com.zhangrichard.where.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -23,14 +20,12 @@ public class UserService {
 
     private final UserRepository userRepository;
 
-    public List<UserItemDto> listAllOrderByCreatedAtAsc() {
-        return userRepository.findAllByOrderByCreatedAtAsc().stream()
-                .map(this::toDto)
-                .toList();
+    public List<User> listAllOrderByCreatedAtAsc() {
+        return userRepository.findAllByOrderByCreatedAtAsc();
     }
 
     @Transactional
-    public UserItemDto create(UserCreateRequest req) {
+    public User create(User req) {
         if (req == null) {
             throw badRequest("请求体不能为空");
         }
@@ -46,11 +41,11 @@ public class UserService {
         u.setAdmin(req.isAdmin());
         u.setCreatedAt(LocalDateTime.now());
         userRepository.save(u);
-        return toDto(u);
+        return u;
     }
 
     @Transactional
-    public UserItemDto update(Long id, UserUpdateRequest req, long currentUserId) {
+    public User update(Long id, User req, long currentUserId) {
         if (req == null) {
             throw badRequest("请求体不能为空");
         }
@@ -73,7 +68,7 @@ public class UserService {
         u.setUsername(username);
         u.setNickname(blankToNull(req.getNickname()));
         u.setAdmin(newAdmin);
-        return toDto(u);
+        return u;
     }
 
     @Transactional
@@ -118,15 +113,6 @@ public class UserService {
         }
         String t = s.trim();
         return t.isEmpty() ? null : t;
-    }
-
-    private UserItemDto toDto(User u) {
-        return new UserItemDto(
-                u.getId(),
-                u.getUsername(),
-                u.getNickname(),
-                u.isAdmin(),
-                u.getCreatedAt());
     }
 
     private static ResponseStatusException badRequest(String msg) {

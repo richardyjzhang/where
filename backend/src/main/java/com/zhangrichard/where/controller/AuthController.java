@@ -1,6 +1,5 @@
 package com.zhangrichard.where.controller;
 
-import com.zhangrichard.where.dto.LoginRequest;
 import com.zhangrichard.where.dto.LoginResponse;
 import com.zhangrichard.where.service.AuthService;
 import lombok.RequiredArgsConstructor;
@@ -16,8 +15,8 @@ public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/login")
-    public LoginResponse login(@RequestBody LoginRequest body) {
-        return authService.login(body);
+    public LoginResponse login(@RequestBody Map<String, String> body) {
+        return authService.login(body.get("username"), body.get("passwordHash"));
     }
 
     @PostMapping("/logout")

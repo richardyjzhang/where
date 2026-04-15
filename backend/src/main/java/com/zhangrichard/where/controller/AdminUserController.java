@@ -1,9 +1,7 @@
 package com.zhangrichard.where.controller;
 
 import cn.dev33.satoken.stp.StpUtil;
-import com.zhangrichard.where.dto.UserCreateRequest;
-import com.zhangrichard.where.dto.UserItemDto;
-import com.zhangrichard.where.dto.UserUpdateRequest;
+import com.zhangrichard.where.entity.User;
 import com.zhangrichard.where.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -19,17 +17,17 @@ public class AdminUserController {
 
     /** 按创建时间升序 */
     @GetMapping
-    public List<UserItemDto> list() {
+    public List<User> list() {
         return userService.listAllOrderByCreatedAtAsc();
     }
 
     @PostMapping
-    public UserItemDto create(@RequestBody UserCreateRequest body) {
+    public User create(@RequestBody User body) {
         return userService.create(body);
     }
 
     @PutMapping("/{id}")
-    public UserItemDto update(@PathVariable Long id, @RequestBody UserUpdateRequest body) {
+    public User update(@PathVariable Long id, @RequestBody User body) {
         return userService.update(id, body, StpUtil.getLoginIdAsLong());
     }
 

@@ -1,7 +1,6 @@
 package com.zhangrichard.where.service;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.zhangrichard.where.dto.CategoryTreeDto;
 import com.zhangrichard.where.entity.Category;
 import com.zhangrichard.where.repository.CategoryRepository;
 import com.zhangrichard.where.repository.ProductRepository;
@@ -56,19 +55,18 @@ public class CategoryService {
     }
 
     @Transactional(readOnly = true)
-    public List<CategoryTreeDto> tree() {
+    public List<Category> tree() {
         List<Category> all = categoryRepository.findAllByOrderBySortOrderAscIdAsc();
         List<Category> roots = all.stream().filter(c -> c.getParentId() == null).toList();
         Map<Long, List<Category>> byParent =
                 all.stream()
                         .filter(c -> c.getParentId() != null)
                         .collect(Collectors.groupingBy(Category::getParentId));
-        List<CategoryTreeDto> out = new ArrayList<>();
+        List<Category> out = new ArrayList<>();
         for (Category root : roots) {
             List<Category> children = byParent.getOrDefault(root.getId(), List.of());
-            List<CategoryTreeDto> childDtos =
-                    children.stream().map(this::toLeafDto).toList();
-            out.add(toDto(root, childDtos));
+            root.setChildren(new ArrayList<>(children));
+            out.add(root);
         }
         return out;
     }
@@ -150,26 +148,6 @@ public class CategoryService {
             throw conflict("该分类下存在产品，无法删除");
         }
         categoryRepository.delete(c);
-    }
-
-    private CategoryTreeDto toLeafDto(Category c) {
-        return new CategoryTreeDto(
-                c.getId(),
-                c.getName(),
-                c.getParentId(),
-                c.getSortOrder(),
-                c.getIcon(),
-                List.of());
-    }
-
-    private CategoryTreeDto toDto(Category root, List<CategoryTreeDto> children) {
-        return new CategoryTreeDto(
-                root.getId(),
-                root.getName(),
-                root.getParentId(),
-                root.getSortOrder(),
-                root.getIcon(),
-                new ArrayList<>(children));
     }
 
     private static void validateName(String name) {

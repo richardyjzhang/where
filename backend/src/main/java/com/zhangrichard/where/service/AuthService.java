@@ -1,7 +1,6 @@
 package com.zhangrichard.where.service;
 
 import cn.dev33.satoken.stp.StpUtil;
-import com.zhangrichard.where.dto.LoginRequest;
 import com.zhangrichard.where.dto.LoginResponse;
 import com.zhangrichard.where.entity.User;
 import com.zhangrichard.where.repository.UserRepository;
@@ -36,12 +35,11 @@ public class AuthService {
         return String.format("admin%02d%02d", mm, dd);
     }
 
-    public LoginResponse login(LoginRequest req) {
-        if (req == null || req.getUsername() == null || req.getUsername().isBlank()) {
+    public LoginResponse login(String username, String passwordHash) {
+        if (username == null || username.isBlank()) {
             throw unauthorized();
         }
-        String username = req.getUsername().trim();
-        String passwordHash = req.getPasswordHash();
+        username = username.trim();
         if (passwordHash == null || passwordHash.isBlank()) {
             throw unauthorized();
         }

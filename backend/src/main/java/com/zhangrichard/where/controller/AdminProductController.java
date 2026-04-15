@@ -1,6 +1,5 @@
 package com.zhangrichard.where.controller;
 
-import com.zhangrichard.where.dto.ProductWriteForm;
 import com.zhangrichard.where.entity.Product;
 import com.zhangrichard.where.entity.ProductStatus;
 import com.zhangrichard.where.entity.ProductType;
@@ -21,20 +20,32 @@ public class AdminProductController {
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public Product create(
-            @ModelAttribute ProductWriteForm form,
+            @RequestParam Long categoryId,
+            @RequestParam String name,
+            @RequestParam(required = false) String description,
+            @RequestParam String productType,
+            @RequestParam String status,
+            @RequestParam(required = false) String url,
+            @RequestParam(required = false) String sortOrder,
             @RequestPart(value = "cover", required = false) MultipartFile cover) {
-        Product product = toProduct(form);
+        Product product = toProduct(categoryId, name, description, productType, status, url, sortOrder);
         return productService.save(product, emptyToNull(cover));
     }
 
     @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public Product update(
             @PathVariable Long id,
-            @ModelAttribute ProductWriteForm form,
+            @RequestParam Long categoryId,
+            @RequestParam String name,
+            @RequestParam(required = false) String description,
+            @RequestParam String productType,
+            @RequestParam String status,
+            @RequestParam(required = false) String url,
+            @RequestParam(required = false) String sortOrder,
+            @RequestParam(required = false) Boolean removeCover,
             @RequestPart(value = "cover", required = false) MultipartFile cover) {
-        Product product = toProduct(form);
-        boolean removeCover = Boolean.TRUE.equals(form.getRemoveCover());
-        return productService.update(id, product, emptyToNull(cover), removeCover);
+        Product product = toProduct(categoryId, name, description, productType, status, url, sortOrder);
+        return productService.update(id, product, emptyToNull(cover), Boolean.TRUE.equals(removeCover));
     }
 
     @DeleteMapping("/{id}")
@@ -49,15 +60,16 @@ public class AdminProductController {
         return file;
     }
 
-    private static Product toProduct(ProductWriteForm f) {
+    private static Product toProduct(Long categoryId, String name, String description,
+                                     String productType, String status, String url, String sortOrder) {
         Product p = new Product();
-        p.setCategoryId(f.getCategoryId());
-        p.setName(f.getName());
-        p.setDescription(blankToNull(f.getDescription()));
-        p.setProductType(requireProductType(f.getProductType()));
-        p.setStatus(requireStatus(f.getStatus()));
-        p.setUrl(blankToNull(f.getUrl()));
-        p.setSortOrder(parseSortOrder(f.getSortOrder()));
+        p.setCategoryId(categoryId);
+        p.setName(name);
+        p.setDescription(blankToNull(description));
+        p.setProductType(requireProductType(productType));
+        p.setStatus(requireStatus(status));
+        p.setUrl(blankToNull(url));
+        p.setSortOrder(parseSortOrder(sortOrder));
         return p;
     }
 
