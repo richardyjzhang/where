@@ -1,47 +1,56 @@
-# 企业产品及案例展示系统
+# Where — "咱那个案例地址是啥来着？" 🤔
 
-前后端分离的展示与管理系统：登录页、目录页、管理后台（分类 / 产品配置）。
+市场同事吹起牛来一个比一个响 🗣️💨，但你要问他案例地址在哪儿——保证一问三不知。
 
-## 技术栈
+这个项目就是为了终结这个问题：**把所有产品和案例集中在一个地方，谁都能找到，谁都别再问了。** 还贴心地配了个 AI 助手，现在吹牛逼都可以AI帮忙打草稿了 🤖
 
-| 层级 | 技术 |
-|------|------|
-| 前端 | Vue 3、TypeScript、Vite、Naive UI、Vue Router、Pinia、Axios |
-| 后端 | Spring Boot 3、Spring Data JPA、MySQL、sa-token |
+## ✨ 功能亮点
 
-## 目录结构
+**📦 产品与案例目录** — 再也不用翻聊天记录找链接了
 
+- 🌳 树形分类浏览，支持拖拽排序
+- 🖼️ 产品封面图展示，一眼就能认出来
+- 🏷️ 区分「标准交付」与「项目案例」，吹牛之前先看清楚类型
+- 🔗 产品链接、状态、登录说明一应俱全，客户问起来不至于现编
+
+**🤖 AI 智能问答** — 给记性不好的同事一个体面的出路
+
+- 💬 页面右下角常驻 AI 助手，随时提问
+- 🧠 自动把全站产品和分类数据喂给 AI，回答比你记得还准
+- ⚡ 流式打字机输出，等待体验丝滑
+- 🔧 支持自定义模型与 API Key（默认接入硅基流动 DeepSeek-V3）
+
+**⚙️ 管理后台** — 维护起来比发朋友圈还简单
+
+- 📂 分类管理：增删改查 + 拖拽排序
+- 📝 产品管理：表单创建/编辑，支持封面上传
+- 👥 用户管理：控制谁能进后台改东西
+- 🎨 站点配置：系统名称、登录页背景、公司 Logo 随便换
+- 🔒 sa-token 鉴权，管理端自动拦截，不怕手贱
+
+**💅 站点个性化** — 至少看起来很专业
+
+- 🌄 登录页背景图、图标可配置
+- ✏️ 系统名称动态设置
+- 🏢 公司品牌 Logo 自定义上传
+
+## 🚀 快速开始
+
+### 环境要求
+
+- ☕ JDK 17+
+- 📗 Node.js 18+
+- 🐬 MySQL 8.x
+
+### 启动后端
+
+```bash
+cd backend
+mvn spring-boot:run
 ```
-where/
-  frontend/    # 前端（Vite）
-  backend/     # 后端（Maven）
-  docs/        # 补充文档
-  README.md
-```
 
-## 环境要求
 
-- **JDK** 17+
-- **Node.js** 18+（建议 LTS）
-- **MySQL** 8.x，并创建数据库 `where`（或在 `backend/src/main/resources/application.yml` 中修改连接）
-
-## 后端启动
-
-1. 创建 MySQL 数据库，默认配置：
-
-   - URL: `jdbc:mysql://localhost:3306/where`
-   - 用户名 / 密码: `root` / `root`（请按本地环境修改）
-
-2. 编译并运行：
-
-   ```bash
-   cd backend
-   mvn spring-boot:run
-   ```
-
-   默认端口：**8080**。
-
-## 前端启动
+### 启动前端
 
 ```bash
 cd frontend
@@ -49,20 +58,26 @@ npm install
 npm run dev
 ```
 
-- 开发服务器绑定 **`0.0.0.0`**，局域网可访问；端口由 Vite 指定（默认 **5173**）。
-- 已将 `/api` 代理到 `http://localhost:8080`，与后端联调时请先启动后端。
+开发服务器默认端口 5173，API 请求自动代理到后端 8080 端口。
 
-生产构建：
+## 🛠️ 技术栈
 
-```bash
-cd frontend
-npm run build
-npm run preview
+
+| 层级   | 技术                                                          |
+| ---- | ----------------------------------------------------------- |
+| 前端   | Vue 3 + TypeScript + Vite + Naive UI + Pinia                |
+| 后端   | Spring Boot 3 + Spring Data JPA + Spring WebFlux + sa-token |
+| 数据库  | MySQL 8.x                                                   |
+| AI   | 硅基流动 API，WebClient 流式调用                                     |
+
+
+
+## 📁 项目结构
+
+```
+where/
+  frontend/          # Vue 3 前端应用
+  backend/           # Spring Boot 后端服务
+  docs/              # 数据库 Schema 等文档
 ```
 
-## API 前缀说明
-
-- 公开接口：`/api/auth/*`、`/api/categories/tree`、`/api/products` 等。
-- 管理端接口：`/api/admin/**`（需登录，sa-token 拦截）。
-
-当前仓库为**基本框架**：业务逻辑多为占位（TODO），后续迭代中补充。
