@@ -16,9 +16,11 @@ import type { UploadCustomRequestOptions } from 'naive-ui'
 import type { AxiosError } from 'axios'
 import {
   fetchCompanyIconBlobUrl,
+  getAiConfigApi,
   getSystemNameApi,
   loginBgImageUrl,
   loginIconImageUrl,
+  updateAiConfigApi,
   updateSystemNameApi,
   uploadCompanyIconApi,
   uploadLoginBgApi,
@@ -34,8 +36,12 @@ const message = useMessage()
 
 const loading = ref(true)
 const savingName = ref(false)
+const savingAi = ref(false)
 
 const formSystemName = ref('')
+const formAiApiKey = ref('')
+const formAiModel = ref('')
+const aiKeyMasked = ref('')
 
 /** 刷新公开图预览（上传后 bump） */
 const publicBust = ref(0)
@@ -71,6 +77,14 @@ async function load() {
     loginBgOk.value = false
     loginIconOk.value = false
     await refreshCompanyPreview()
+    try {
+      const ai = await getAiConfigApi()
+      aiKeyMasked.value = ai.apiKey || ''
+      formAiApiKey.value = ''
+      formAiModel.value = ai.model || ''
+    } catch {
+      /* 忽略 AI 配置加载失败 */
+    }
   } catch (e) {
     message.error(extractErr(e))
   } finally {
@@ -98,6 +112,25 @@ async function saveSystemName() {
     message.error(extractErr(e))
   } finally {
     savingName.value = false
+  }
+}
+
+async function saveAiConfig() {
+  savingAi.value = true
+  try {
+    const newKey = formAiApiKey.value.trim()
+    const result = await updateAiConfigApi(
+      newKey || null,
+      formAiModel.value.trim(),
+    )
+    aiKeyMasked.value = result.apiKey || ''
+    formAiApiKey.value = ''
+    formAiModel.value = result.model || ''
+    message.success('AI 配置已保存')
+  } catch (e) {
+    message.error(extractErr(e))
+  } finally {
+    savingAi.value = false
   }
 }
 
@@ -267,6 +300,42 @@ onUnmounted(() => {
             </NFormItem>
           </NForm>
         </NCard>
+
+        <NCard title="AI 助手配置" size="small" :bordered="true" class="admin-page__card">
+          <NForm label-placement="left" label-width="88">
+            <NFormItem label="API Key">
+              <NSpace vertical style="width: 100%">
+                <span v-if="aiKeyMasked" class="ai-key-masked">当前 Key：{{ aiKeyMasked }}</span>
+                <NSpace>
+                  <NInput
+                    v-model:value="formAiApiKey"
+                    type="password"
+                    show-password-on="click"
+                    placeholder="输入新 Key 以更新（留空保持不变）"
+                    maxlength="512"
+                    style="min-width: min(360px, 88vw)"
+                  />
+                </NSpace>
+              </NSpace>
+            </NFormItem>
+            <NFormItem label="模型名称">
+              <NSpace>
+                <NInput
+                  v-model:value="formAiModel"
+                  placeholder="deepseek-ai/DeepSeek-V3"
+                  maxlength="255"
+                  style="min-width: min(360px, 88vw)"
+                />
+                <NButton type="primary" :loading="savingAi" @click="saveAiConfig">
+                  <template #icon>
+                    <NIcon><CheckmarkOutline /></NIcon>
+                  </template>
+                  保存
+                </NButton>
+              </NSpace>
+            </NFormItem>
+          </NForm>
+        </NCard>
       </NSpace>
     </NSpin>
   </div>
@@ -317,5 +386,11 @@ onUnmounted(() => {
   color: #94a3b8;
   text-align: center;
   padding: 8px;
+}
+
+.ai-key-masked {
+  font-size: 13px;
+  color: #64748b;
+  font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
 }
 </style>

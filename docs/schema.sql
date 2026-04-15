@@ -58,6 +58,8 @@ CREATE TABLE IF NOT EXISTS `site_config` (
   `login_icon` VARCHAR(255) NULL COMMENT '登录页 icon 文件路径',
   `company_icon` VARCHAR(255) NULL COMMENT '公司 icon 文件路径',
   `system_name` VARCHAR(255) NULL COMMENT '系统名称（顶栏）',
+  `ai_api_key` VARCHAR(512) NULL COMMENT '硅基流动 API Key',
+  `ai_model` VARCHAR(255) NULL COMMENT 'AI 模型名称，如 deepseek-ai/DeepSeek-V3',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
@@ -109,6 +110,32 @@ public class SiteConfigService {
         SiteConfig c = getOrCreate();
         String n = c.getSystemName();
         return Map.of("name", n != null ? n : "");
+    }
+
+    @Transactional
+    public void updateAiConfig(String apiKey, String model) {
+        SiteConfig c = getOrCreate();
+        String normalizedKey = blankToNull(apiKey);
+        if (normalizedKey != null) {
+            c.setAiApiKey(normalizedKey);
+        }
+        c.setAiModel(blankToNull(model));
+        siteConfigRepository.save(c);
+    }
+
+    /** 返回脱敏后的 AI 配置 */
+    @Transactional(readOnly = true)
+    public Map<String, String> getAiConfig() {
+        SiteConfig c = getOrCreate();
+        Map<String, String> result = new LinkedHashMap<>();
+        String key = c.getAiApiKey();
+        if (key != null && key.length() > 8) {
+            result.put("apiKey", key.substring(0, 4) + "****" + key.substring(key.length() - 4));
+        } else {
+            result.put("apiKey", "");
+        }
+        result.put("model", c.getAiModel() != null ? c.getAiModel() : "");
+        return result;
     }
 
     private ResponseEntity<Resource> serveStoredSiteImage(String stored) {

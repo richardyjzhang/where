@@ -1,5 +1,6 @@
 package com.zhangrichard.where.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -29,4 +30,11 @@ public class SiteConfig {
 
     @Column(name = "system_name")
     private String systemName;
+
+    @JsonIgnore
+    @Column(name = "ai_api_key", length = 512)
+    private String aiApiKey;
+
+    @Column(name = "ai_model")
+    private String aiModel;
 }

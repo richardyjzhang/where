@@ -2,6 +2,7 @@
 import { NConfigProvider, NMessageProvider } from 'naive-ui'
 import { zhCN, dateZhCN } from 'naive-ui'
 import { naiveThemeOverrides } from '@/theme'
+import AiChat from '@/components/AiChat.vue'
 </script>
 
 <template>
@@ -12,6 +13,7 @@ import { naiveThemeOverrides } from '@/theme'
   >
     <NMessageProvider>
       <router-view />
+      <AiChat />
     </NMessageProvider>
   </NConfigProvider>
 </template>

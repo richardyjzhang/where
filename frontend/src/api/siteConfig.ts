@@ -66,3 +66,13 @@ export async function updateSystemNameApi(name: string | null) {
   const { data } = await request.post('/admin/site-config/system-name', { name })
   return data
 }
+
+export async function getAiConfigApi(): Promise<{ apiKey: string; model: string }> {
+  const { data } = await request.get<{ apiKey: string; model: string }>('/admin/site-config/ai')
+  return data
+}
+
+export async function updateAiConfigApi(apiKey: string | null, model: string) {
+  const { data } = await request.post('/admin/site-config/ai', { apiKey, model })
+  return data
+}
