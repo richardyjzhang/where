@@ -185,6 +185,15 @@ code {
   text-align: start;
 }
 
+/* 产品目录前台：与后台一致全宽铺满 */
+#app:has(.catalog-shell) {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  border-inline: none;
+  text-align: start;
+}
+
 /* 管理后台子页面：标题区与卡片（与 sutong-ai-bridge 列表页一致） */
 .admin-page__head {
   display: flex;
