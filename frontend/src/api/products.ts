@@ -12,6 +12,7 @@ export interface ProductItem {
   productType: ProductType
   status: ProductStatus
   url: string | null
+  loginInfo: string | null
   sortOrder: number | null
 }
 
@@ -23,6 +24,7 @@ export interface ProductFormFields {
   productType: ProductType
   status: ProductStatus
   url?: string | null
+  loginInfo?: string | null
   sortOrder?: number | null
 }
 
@@ -35,6 +37,8 @@ function appendProductForm(fd: FormData, f: ProductFormFields) {
   fd.append('status', f.status)
   const u = f.url?.trim()
   if (u) fd.append('url', u)
+  const li = f.loginInfo?.trim()
+  if (li) fd.append('loginInfo', li)
   if (f.sortOrder != null && f.sortOrder !== undefined) {
     fd.append('sortOrder', String(f.sortOrder))
   }

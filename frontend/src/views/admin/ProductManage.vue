@@ -86,6 +86,7 @@ const uploadResetKey = ref(0)
 const formProductType = ref<ProductType>('STANDARD_DELIVERY')
 const formStatus = ref<ProductStatus>('AVAILABLE')
 const formUrl = ref('')
+const formLoginInfo = ref('')
 const formSortOrder = ref<number | null>(null)
 const saving = ref(false)
 
@@ -217,6 +218,7 @@ function openCreate() {
   formProductType.value = 'STANDARD_DELIVERY'
   formStatus.value = 'AVAILABLE'
   formUrl.value = ''
+  formLoginInfo.value = ''
   formSortOrder.value = null
   showModal.value = true
 }
@@ -233,6 +235,7 @@ function openEdit(row: ProductItem) {
   formProductType.value = row.productType
   formStatus.value = row.status
   formUrl.value = row.url ?? ''
+  formLoginInfo.value = row.loginInfo ?? ''
   formSortOrder.value = row.sortOrder ?? null
   showModal.value = true
 }
@@ -285,6 +288,7 @@ async function submitForm() {
       productType: formProductType.value,
       status: formStatus.value,
       url: formUrl.value.trim() || null,
+      loginInfo: formLoginInfo.value.trim() || null,
       sortOrder: formSortOrder.value,
     }
     if (editing.value) {
@@ -360,6 +364,12 @@ const columns = computed<DataTableColumns<ProductItem>>(() => [
         },
         { default: () => labelForStatus(r.status) },
       ),
+  },
+  {
+    title: '登录信息',
+    key: 'loginInfo',
+    ellipsis: { tooltip: true },
+    render: (r) => r.loginInfo ?? '—',
   },
   {
     title: '链接',
@@ -552,6 +562,9 @@ onMounted(async () => {
         </NFormItem>
         <NFormItem label="链接">
           <NInput v-model:value="formUrl" placeholder="https://…" maxlength="1024" />
+        </NFormItem>
+        <NFormItem label="登录信息">
+          <NInput v-model:value="formLoginInfo" placeholder="可选" maxlength="255" />
         </NFormItem>
         <NFormItem label="描述">
           <NInput

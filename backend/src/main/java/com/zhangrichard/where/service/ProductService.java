@@ -123,6 +123,7 @@ public class ProductService {
             existing.setStatus(patch.getStatus());
         }
         existing.setUrl(blankToNull(patch.getUrl()));
+        existing.setLoginInfo(blankToNull(patch.getLoginInfo()));
         existing.setSortOrder(patch.getSortOrder());
 
         if (coverFile != null && !coverFile.isEmpty()) {
@@ -199,6 +200,7 @@ public class ProductService {
         product.setDescription(blankToNull(product.getDescription()));
         product.setCoverImage(blankToNull(product.getCoverImage()));
         product.setUrl(blankToNull(product.getUrl()));
+        product.setLoginInfo(blankToNull(product.getLoginInfo()));
         if (product.getProductType() == null) {
             product.setProductType(ProductType.STANDARD_DELIVERY);
         }

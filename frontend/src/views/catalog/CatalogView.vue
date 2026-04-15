@@ -94,6 +94,7 @@ function openLink(url: string | null | undefined) {
                   <span v-if="p.status === 'MAINTENANCE'" class="card__badge">（维护中）</span>
                 </div>
                 <p v-if="p.description" class="card__desc">{{ p.description }}</p>
+                <p v-if="p.loginInfo" class="card__login-info">登录信息：{{ p.loginInfo }}</p>
               </div>
             </div>
           </div>
@@ -120,6 +121,7 @@ function openLink(url: string | null | undefined) {
                   <span v-if="p.status === 'MAINTENANCE'" class="card__badge">（维护中）</span>
                 </div>
                 <p v-if="p.description" class="card__desc">{{ p.description }}</p>
+                <p v-if="p.loginInfo" class="card__login-info">登录信息：{{ p.loginInfo }}</p>
               </div>
             </div>
           </div>
@@ -267,9 +269,13 @@ function openLink(url: string | null | undefined) {
   font-size: 12px;
   line-height: 1.65;
   color: #6b7280;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+}
+
+.card__login-info {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.65;
+  color: #6b7280;
+  flex-shrink: 0;
 }
 </style>

@@ -36,6 +36,9 @@ public class Product {
     @Column(length = 1024)
     private String url;
 
+    @Column(name = "login_info")
+    private String loginInfo;
+
     @Column(name = "sort_order")
     private Integer sortOrder;
 }

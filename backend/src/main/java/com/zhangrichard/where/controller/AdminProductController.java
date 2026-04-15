@@ -26,9 +26,10 @@ public class AdminProductController {
             @RequestParam String productType,
             @RequestParam String status,
             @RequestParam(required = false) String url,
+            @RequestParam(required = false) String loginInfo,
             @RequestParam(required = false) String sortOrder,
             @RequestPart(value = "cover", required = false) MultipartFile cover) {
-        Product product = toProduct(categoryId, name, description, productType, status, url, sortOrder);
+        Product product = toProduct(categoryId, name, description, productType, status, url, loginInfo, sortOrder);
         return productService.save(product, emptyToNull(cover));
     }
 
@@ -41,10 +42,11 @@ public class AdminProductController {
             @RequestParam String productType,
             @RequestParam String status,
             @RequestParam(required = false) String url,
+            @RequestParam(required = false) String loginInfo,
             @RequestParam(required = false) String sortOrder,
             @RequestParam(required = false) Boolean removeCover,
             @RequestPart(value = "cover", required = false) MultipartFile cover) {
-        Product product = toProduct(categoryId, name, description, productType, status, url, sortOrder);
+        Product product = toProduct(categoryId, name, description, productType, status, url, loginInfo, sortOrder);
         return productService.update(id, product, emptyToNull(cover), Boolean.TRUE.equals(removeCover));
     }
 
@@ -61,7 +63,8 @@ public class AdminProductController {
     }
 
     private static Product toProduct(Long categoryId, String name, String description,
-                                     String productType, String status, String url, String sortOrder) {
+                                     String productType, String status, String url,
+                                     String loginInfo, String sortOrder) {
         Product p = new Product();
         p.setCategoryId(categoryId);
         p.setName(name);
@@ -69,6 +72,7 @@ public class AdminProductController {
         p.setProductType(requireProductType(productType));
         p.setStatus(requireStatus(status));
         p.setUrl(blankToNull(url));
+        p.setLoginInfo(blankToNull(loginInfo));
         p.setSortOrder(parseSortOrder(sortOrder));
         return p;
     }
